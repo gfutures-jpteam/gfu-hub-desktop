@@ -215,7 +215,7 @@ function createTray() {
     {
       label: '업데이트 확인',
       click: () => {
-        autoUpdater.checkForUpdates()
+        checkForUpdatesManually()
       },
     },
     { type: 'separator' },
@@ -245,6 +245,22 @@ function createTray() {
 // ─────────────────────────────────────────────────────────────
 // 자동 업데이트
 // ─────────────────────────────────────────────────────────────
+let manualUpdateCheck = false
+
+function checkForUpdatesManually() {
+  manualUpdateCheck = true
+  autoUpdater.checkForUpdates().catch((err) => {
+    manualUpdateCheck = false
+    dialog.showMessageBox(mainWindow, {
+      type: 'error',
+      title: '업데이트 확인 실패',
+      message: '업데이트 서버에 연결할 수 없습니다.',
+      detail: err?.message || '',
+      buttons: ['확인'],
+    }).catch(() => {})
+  })
+}
+
 function setupAutoUpdater() {
   // 개발 모드에서는 자동 업데이트 비활성화
   if (isDev) return
@@ -272,8 +288,17 @@ function setupAutoUpdater() {
   })
 
   // 이미 최신 버전
-  autoUpdater.on('update-not-available', () => {
-    console.log('최신 버전입니다.')
+  autoUpdater.on('update-not-available', (info) => {
+    // 자동 체크(앱 시작 시)는 조용히 처리, 수동 체크 시에만 알림
+    if (manualUpdateCheck) {
+      manualUpdateCheck = false
+      dialog.showMessageBox(mainWindow, {
+        type: 'info',
+        title: '최신 버전',
+        message: `현재 최신 버전입니다 (v${info.version}).`,
+        buttons: ['확인'],
+      }).catch(() => {})
+    }
   })
 
   // 다운로드 진행률
@@ -358,7 +383,7 @@ function buildAppMenu() {
           label: '업데이트 확인',
           click: () => {
             if (app.isPackaged) {
-              autoUpdater.checkForUpdates()
+              checkForUpdatesManually()
             } else {
               dialog.showMessageBox(mainWindow, {
                 type: 'info',

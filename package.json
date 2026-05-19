@@ -1,6 +1,6 @@
 {
   "name": "gfu-hub-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "GFU Hub - 사내 통합 런처",
   "main": "main.js",
   "author": "GFutures",
@@ -18,8 +18,11 @@
     "electron-updater": "^6.3.9"
   },
   "devDependencies": {
+    "@types/jimp": "^0.2.1",
     "electron": "^33.3.1",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "jimp": "^1.6.1",
+    "png-to-ico": "^3.0.1"
   },
   "build": {
     "appId": "co.gfutures.hub",
@@ -37,14 +40,15 @@
     "publish": {
       "provider": "github",
       "owner": "LunaNKM",
-      "repo": "gfu-hub-desktop",
-      "private": true
+      "repo": "gfu-hub-desktop"
     },
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico",
@@ -54,10 +58,12 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
-      "icon": "build/icon.icns",
       "category": "public.app-category.business",
       "artifactName": "GFU-Hub-${version}.dmg",
       "hardenedRuntime": false,
@@ -68,8 +74,6 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": false,
       "deleteAppDataOnUninstall": false,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
       "shortcutName": "GFU Hub",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
