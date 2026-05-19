@@ -135,13 +135,33 @@ function createMainWindow() {
     mainWindow.show()
   })
 
-  // 외부 링크는 기본 브라우저로 열기
+  // 링크 처리: Google 인증 팝업은 새 창으로, 나머지 외부 링크는 브라우저로
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    // 같은 앱 URL이면 창 안에서 처리
+    // 앱 내부 URL
     if (url.startsWith(APP_URL)) {
       return { action: 'allow' }
     }
-    // 외부 URL은 브라우저로
+    // Google / Firebase 인증 팝업 → Electron 새 창으로 열기
+    if (
+      url.includes('accounts.google.com') ||
+      url.includes('firebaseapp.com/__/auth') ||
+      url.includes('googleapis.com')
+    ) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 500,
+          height: 640,
+          modal: true,
+          parent: mainWindow,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+          },
+        },
+      }
+    }
+    // 그 외 외부 URL은 기본 브라우저로
     shell.openExternal(url)
     return { action: 'deny' }
   })
