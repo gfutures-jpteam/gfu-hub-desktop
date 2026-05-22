@@ -1,0 +1,42 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '버전 (예: 1.0.2). 비워두면 package.json 버전 사용'
+        required: false
+        default: ''
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 버전 업데이트 (입력값 있을 때만)
+        if: ${{ github.event.inputs.version != '' }}
+        run: npm version ${{ github.event.inputs.version }} --no-git-tag-version
+
+      - name: Windows EXE 빌드
+        run: npm run build:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: EXE 파일 업로드 (아티팩트)
+        uses: actions/upload-artifact@v4
+        with:
+          name: GFU-Hub-win-setup
+          path: dist/*.exe
+          retention-days: 30
