@@ -1,0 +1,43 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '버전 (예: 1.0.1). 비워두면 package.json 버전 사용'
+        required: false
+        default: ''
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 버전 업데이트 (입력값 있을 때만)
+        if: ${{ github.event.inputs.version != '' }}
+        run: npm version ${{ github.event.inputs.version }} --no-git-tag-version
+
+      - name: macOS DMG 빌드
+        run: npm run build:mac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false  # 코드사이닝 비활성화 (인증서 없이 빌드)
+
+      - name: DMG 파일 업로드 (아티팩트)
+        uses: actions/upload-artifact@v4
+        with:
+          name: GFU-Hub-mac-dmg
+          path: dist/*.dmg
+          retention-days: 30
