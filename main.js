@@ -183,17 +183,30 @@ function createMainWindow() {
 // 시스템 트레이 (Windows 우하단 / Mac 상단바)
 // ─────────────────────────────────────────────────────────────
 function createTray() {
-  const iconPath = path.join(__dirname, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.icns')
+  const iconCandidates =
+    process.platform === 'darwin'
+      ? [
+          path.join(__dirname, 'build', 'icon.icns'),
+          path.join(__dirname, 'build', 'logo.png'),
+        ]
+      : [
+          path.join(__dirname, 'build', 'icon.ico'),
+          path.join(__dirname, 'build', 'logo.png'),
+        ]
 
-  let trayIcon
-  if (fs.existsSync(iconPath)) {
-    trayIcon = nativeImage.createFromPath(iconPath)
-    if (process.platform === 'darwin') {
-      trayIcon = trayIcon.resize({ width: 16, height: 16 })
+  let trayIcon = nativeImage.createEmpty()
+  for (const p of iconCandidates) {
+    if (fs.existsSync(p)) {
+      const loaded = nativeImage.createFromPath(p)
+      if (!loaded.isEmpty()) {
+        trayIcon = loaded
+        break
+      }
     }
-  } else {
-    // 아이콘 없을 때 빈 이미지 사용
-    trayIcon = nativeImage.createEmpty()
+  }
+
+  if (!trayIcon.isEmpty()) {
+    trayIcon = trayIcon.resize({ width: 16, height: 16 })
   }
 
   tray = new Tray(trayIcon)
