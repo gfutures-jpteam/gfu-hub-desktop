@@ -39,7 +39,7 @@
     ],
     "publish": {
       "provider": "github",
-      "owner": "LunaNKM",
+      "owner": "gfutures-jpteam",
       "repo": "gfu-hub-desktop"
     },
     "win": {
